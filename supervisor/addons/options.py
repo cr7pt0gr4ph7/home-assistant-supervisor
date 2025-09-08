@@ -16,6 +16,7 @@ from ..validate import network_port
 
 _LOGGER: logging.Logger = logging.getLogger(__name__)
 
+_ANY = "any"
 _STR = "str"
 _INT = "int"
 _FLOAT = "float"
@@ -30,6 +31,7 @@ _DEVICE = "device"
 
 RE_SCHEMA_ELEMENT = re.compile(
     r"^(?:"
+    r"|any"
     r"|bool"
     r"|email"
     r"|url"
@@ -143,7 +145,9 @@ class AddonOptions(CoreSysAttributes):
             if group_value:
                 range_args[group_name[2:]] = float(group_value)
 
-        if typ.startswith(_STR) or typ.startswith(_PASSWORD):
+        if typ.startswith(_ANY):
+            return True
+        elif typ.startswith(_STR) or typ.startswith(_PASSWORD):
             if typ.startswith(_PASSWORD) and value:
                 self.pwned.add(hashlib.sha1(str(value).encode()).hexdigest())
             return vol.All(str(value), vol.Range(**range_args))(value)
